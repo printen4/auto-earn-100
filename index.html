@@ -243,13 +243,29 @@ async function delIdea(index) {
   ideas.splice(index, 1);
   render();
 }
-function addLog() {
+async function addLog() {
   const value = document.getElementById("logtext").value.trim();
-  if (value) {
-    logs.unshift(new Date().toLocaleDateString("fr-FR") + " — " + value);
-    document.getElementById("logtext").value = "";
-    render();
+  if (!value) return;
+
+  if (!currentUser || !db) {
+    alert("Connecte-toi pour enregistrer une entrée.");
+    return;
   }
+
+  const entry = new Date().toLocaleDateString("fr-FR") + " — " + value;
+
+  const { error } = await db.from("journal_entries").insert({
+    user_id: currentUser.id,
+    entry: entry
+  });
+
+  if (error) {
+    alert("Erreur d'enregistrement : " + error.message);
+    return;
+  }
+
+  document.getElementById("logtext").value = "";
+  await loadCloudLogs();
 }
 async function migrateLocalIdeasOnce(userId) {
   const marker = "aeMigrated_" + userId;
@@ -294,6 +310,22 @@ async function loadCloudIdeas() {
   }));
   render();
 }
+async function loadCloudLogs() {
+  if (!currentUser || !db) return;
+
+  const { data, error } = await db.from("journal_entries")
+    .select("id,entry,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Impossible de charger le journal : " + error.message);
+    return;
+  }
+
+  logs = (data || []).map(row => row.entry);
+  render();
+}  
 function updateAuthUI() {
   document.getElementById("signOutBtn").classList.toggle("hidden", !currentUser);
   document.getElementById("signInBtn").classList.toggle("hidden", !!currentUser);
@@ -315,6 +347,7 @@ async function signIn() {
   updateAuthUI();
   await migrateLocalIdeasOnce(currentUser.id);
   await loadCloudIdeas();
+  await loadCloudLogs();
   setStatus("Connecté : tes idées sont synchronisées avec ton compte.", "ok");
 }
 async function signUp() {
@@ -338,6 +371,7 @@ async function signUp() {
     updateAuthUI();
     await migrateLocalIdeasOnce(currentUser.id);
     await loadCloudIdeas();
+    await loadCloudLogs();
     setStatus("Compte créé et connecté. Tes idées sont synchronisées.", "ok");
   } else {
     setStatus("Compte créé. Vérifie ta boîte e-mail et clique sur le lien de confirmation, puis reviens te connecter.", "ok");
