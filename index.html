@@ -1,47 +1,388 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTO-EARN 100</title>
 <style>
 :root{--navy:#101b33;--navy2:#182743;--gold:#d6b15e;--bg:#f4f6fa;--ink:#1c2638;--muted:#68758a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Arial}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Arial}
 header{background:linear-gradient(120deg,var(--navy),#233a5e);color:white;padding:24px 20px;border-bottom:3px solid var(--gold)}
-header h1{margin:0;font-size:24px;letter-spacing:.5px}header p{margin:7px 0 0;color:#d8e1ef}
-main{max-width:1050px;margin:auto;padding:18px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+header h1{margin:0;font-size:24px;letter-spacing:.5px}
+header p{margin:7px 0 0;color:#d8e1ef}
+main{max-width:1050px;margin:auto;padding:18px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 button,.tab{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:650}
-.tab{background:white;color:var(--navy)}.tab.active,button.primary{background:var(--navy);color:white}.gold{color:var(--gold)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.card{background:white;border-radius:15px;padding:16px;border:1px solid #e4e9f0;box-shadow:0 3px 10px #13213a0a}.metric{font-size:25px;font-weight:750;margin-top:8px}.muted{color:var(--muted)}h2{font-size:19px;margin:0 0 12px}.section{margin:16px 0}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d6deea;border-radius:9px;background:white;font:inherit;margin:5px 0 10px}label{font-weight:650;font-size:13px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf3}th{color:var(--muted);font-size:13px}
-.panel{display:none}.panel.active{display:block}.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#f5ead0;color:#785a17;font-size:12px;font-weight:700}
-.note{background:#fff8e7;border:1px solid #ead8a6;padding:12px;border-radius:12px;margin-top:12px}.delete{background:#f4e5e5;color:#852d2d;padding:6px 9px}.footer{font-size:12px;color:var(--muted);text-align:center;margin:25px 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tab{background:white;color:var(--navy)}
+.tab.active,button.primary{background:var(--navy);color:white}
+.gold{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{background:white;border-radius:15px;padding:16px;border:1px solid #e4e9f0;box-shadow:0 3px 10px #13213a0a}
+.metric{font-size:25px;font-weight:750;margin-top:8px}
+.muted{color:var(--muted)}
+h2{font-size:19px;margin:0 0 12px}
+.section{margin:16px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:150px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6deea;border-radius:9px;background:white;font:inherit;margin:5px 0 10px}
+label{font-weight:650;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf3}
+th{color:var(--muted);font-size:13px}
+.panel{display:none}
+.panel.active{display:block}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#f5ead0;color:#785a17;font-size:12px;font-weight:700}
+.note{background:#fff8e7;border:1px solid #ead8a6;padding:12px;border-radius:12px;margin-top:12px}
+.delete{background:#f4e5e5;color:#852d2d;padding:6px 9px}
+.footer{font-size:12px;color:var(--muted);text-align:center;margin:25px 0}
+.status{font-size:13px;margin-top:8px;color:var(--muted)}
+.status.error{color:#a52d2d}
+.status.ok{color:#246b43}
+.auth-card{margin:16px 0}
+.hidden{display:none!important}
 @media(max-width:600px){header h1{font-size:21px}main{padding:12px}.card{padding:13px}table{font-size:13px}th,td{padding:7px}}
-</style></head><body>
-<header><h1><span class="gold">AUTO-EARN</span> 100</h1><p>Radar d'opportunités • Gestion de tests commerciaux</p></header>
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="gold">AUTO-EARN</span> 100</h1>
+  <p>Radar d'opportunités • Gestion de tests commerciaux</p>
+</header>
 <main>
-<div class="nav"><button class="tab active" onclick="show('dashboard',this)">Tableau de bord</button><button class="tab" onclick="show('radar',this)">Radar & idées</button><button class="tab" onclick="show('calc',this)">Calculateur</button><button class="tab" onclick="show('log',this)">Carnet de suivi</button></div>
+<section class="card auth-card" id="authCard">
+  <h2>Compte et synchronisation</h2>
+  <p class="muted">Connecte-toi avec le même compte sur ton iPhone et ton ordinateur pour retrouver tes idées enregistrées.</p>
+  <div class="row">
+    <div><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="ton adresse e-mail"></div>
+    <div><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mot de passe"></div>
+  </div>
+  <div class="row">
+    <button class="primary" id="signInBtn" type="button">Se connecter</button>
+    <button id="signUpBtn" type="button">Créer un compte</button>
+    <button id="signOutBtn" type="button" class="hidden">Se déconnecter</button>
+  </div>
+  <div id="authStatus" class="status" aria-live="polite">Mode local : tes idées restent dans ce navigateur tant que tu n'es pas connecté.</div>
+</section>
+
+<div class="nav">
+  <button class="tab active" onclick="show('dashboard',this)">Tableau de bord</button>
+  <button class="tab" onclick="show('radar',this)">Radar & idées</button>
+  <button class="tab" onclick="show('calc',this)">Calculateur</button>
+  <button class="tab" onclick="show('log',this)">Carnet de suivi</button>
+</div>
+
 <section id="dashboard" class="panel active">
-<div class="cards">
-<div class="card"><div class="muted">Budget test plafond</div><div class="metric">65 596 FCFA</div><small>Équivalent indicatif de 100 €</small></div>
-<div class="card"><div class="muted">Budget engagé (saisie)</div><div class="metric" id="spent">0 FCFA</div></div>
-<div class="card"><div class="muted">Budget restant (saisie)</div><div class="metric" id="remain">65 596 FCFA</div></div>
-<div class="card"><div class="muted">Idées enregistrées</div><div class="metric" id="count">0</div></div>
-</div><div class="section card"><h2>Bienvenue</h2><p>Utilise cet espace pour comparer des idées, tester la demande et documenter tes résultats avant toute dépense.</p><span class="badge">Prototype local — aucune transaction automatique</span></div>
-<div class="note">Conseil : privilégie d'abord les tests de demande gratuits. Toute commande, dépense, collecte de données client ou rencontre commerciale doit être vérifiée et supervisée par un adulte responsable.</div></section>
+  <div class="cards">
+    <div class="card"><div class="muted">Budget test plafond</div><div class="metric">65 596 FCFA</div><small>Équivalent indicatif de 100 €</small></div>
+    <div class="card"><div class="muted">Budget engagé (saisie)</div><div class="metric" id="spent">0 FCFA</div></div>
+    <div class="card"><div class="muted">Budget restant (saisie)</div><div class="metric" id="remain">65 596 FCFA</div></div>
+    <div class="card"><div class="muted">Idées enregistrées</div><div class="metric" id="count">0</div></div>
+  </div>
+  <div class="section card"><h2>Bienvenue</h2><p>Utilise cet espace pour comparer des idées, tester la demande et documenter tes résultats avant toute dépense.</p><span class="badge">Aucune transaction automatique</span></div>
+  <div class="note">Privilégie d'abord les tests de demande gratuits. Toute commande, dépense, collecte de données client ou rencontre commerciale doit être vérifiée et supervisée par un adulte responsable.</div>
+</section>
+
 <section id="radar" class="panel">
-<div class="card section"><h2>Ajouter une idée commerciale</h2><div class="row"><div><label>Produit / idée</label><input id="name" placeholder="Ex. rangement de bureau"></div><div><label>Source / fournisseur</label><input id="supplier" placeholder="Nom ou lien source"></div></div><div class="row"><div><label>Prix d'achat estimé (FCFA)</label><input id="buy" type="number" min="0"></div><div><label>Transport / frais estimés (FCFA)</label><input id="cost" type="number" min="0"></div><div><label>Prix de revente envisagé (FCFA)</label><input id="sell" type="number" min="0"></div></div><label>Notes / validation de la demande</label><textarea id="notes" rows="2" placeholder="Preuves, hypothèses, risques, retours..."></textarea><button class="primary" onclick="addIdea()">Enregistrer l'idée</button></div>
-<div class="card section"><h2>Mes idées</h2><div style="overflow:auto"><table><thead><tr><th>Idée</th><th>Source</th><th>Coût total estimé</th><th>Marge brute estimée</th><th>Notes</th><th></th></tr></thead><tbody id="ideas"></tbody></table></div></div></section>
-<section id="calc" class="panel"><div class="card section"><h2>Calculateur de marge</h2><div class="row"><div><label>Prix d'achat (FCFA)</label><input id="cbuy" type="number" value="0" oninput="calculate()"></div><div><label>Transport et autres coûts (FCFA)</label><input id="ccost" type="number" value="0" oninput="calculate()"></div><div><label>Prix de revente envisagé (FCFA)</label><input id="csell" type="number" value="0" oninput="calculate()"></div></div><div class="cards"><div class="card"><div class="muted">Coût total</div><div class="metric" id="ctotal">0 FCFA</div></div><div class="card"><div class="muted">Marge brute potentielle</div><div class="metric" id="margin">0 FCFA</div></div><div class="card"><div class="muted">Marge / vente (%)</div><div class="metric" id="pct">0%</div></div></div><p class="muted">Estimations hors invendus, frais imprévus, taxes éventuelles et autres charges. Ce calcul n'est pas une garantie de profit.</p></div></section>
-<section id="log" class="panel"><div class="card section"><h2>Carnet de suivi</h2><label>Entrée / observation</label><textarea id="logtext" rows="3" placeholder="Ex. sondage, résultat d'un test, observation..."></textarea><button class="primary" onclick="addLog()">Ajouter au carnet</button><ul id="logs"></ul></div></section>
-<div class="footer">AUTO-EARN 100 • Prototype local • Les données restent dans ce navigateur</div></main>
+  <div class="card section">
+    <h2>Ajouter une idée commerciale</h2>
+    <div class="row">
+      <div><label>Produit / idée</label><input id="name" placeholder="Ex. rangement de bureau"></div>
+      <div><label>Source / fournisseur</label><input id="supplier" placeholder="Nom ou lien source"></div>
+    </div>
+    <div class="row">
+      <div><label>Prix d'achat estimé (FCFA)</label><input id="buy" type="number" min="0"></div>
+      <div><label>Transport / frais estimés (FCFA)</label><input id="cost" type="number" min="0"></div>
+      <div><label>Prix de revente envisagé (FCFA)</label><input id="sell" type="number" min="0"></div>
+    </div>
+    <label>Notes / validation de la demande</label>
+    <textarea id="notes" rows="2" placeholder="Preuves, hypothèses, risques, retours..."></textarea>
+    <button class="primary" onclick="addIdea()">Enregistrer l'idée</button>
+  </div>
+  <div class="card section">
+    <h2>Mes idées</h2>
+    <div style="overflow:auto"><table><thead><tr><th>Idée</th><th>Source</th><th>Coût total estimé</th><th>Marge brute estimée</th><th>Notes</th><th></th></tr></thead><tbody id="ideas"></tbody></table></div>
+  </div>
+</section>
+
+<section id="calc" class="panel">
+  <div class="card section">
+    <h2>Calculateur de marge</h2>
+    <div class="row">
+      <div><label>Prix d'achat (FCFA)</label><input id="cbuy" type="number" value="0" oninput="calculate()"></div>
+      <div><label>Transport et autres coûts (FCFA)</label><input id="ccost" type="number" value="0" oninput="calculate()"></div>
+      <div><label>Prix de revente envisagé (FCFA)</label><input id="csell" type="number" value="0" oninput="calculate()"></div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="muted">Coût total</div><div class="metric" id="ctotal">0 FCFA</div></div>
+      <div class="card"><div class="muted">Marge brute potentielle</div><div class="metric" id="margin">0 FCFA</div></div>
+      <div class="card"><div class="muted">Marge / vente (%)</div><div class="metric" id="pct">0%</div></div>
+    </div>
+    <p class="muted">Estimations hors invendus, frais imprévus, taxes éventuelles et autres charges. Ce calcul n'est pas une garantie de profit.</p>
+  </div>
+</section>
+
+<section id="log" class="panel">
+  <div class="card section">
+    <h2>Carnet de suivi</h2>
+    <label>Entrée / observation</label>
+    <textarea id="logtext" rows="3" placeholder="Ex. sondage, résultat d'un test, observation..."></textarea>
+    <button class="primary" onclick="addLog()">Ajouter au carnet</button>
+    <ul id="logs"></ul>
+    <p class="muted">Le carnet reste enregistré sur cet appareil pour le moment. Seules les idées commerciales sont synchronisées avec Supabase dans cette version.</p>
+  </div>
+</section>
+<div class="footer">AUTO-EARN 100 • Les données locales restent dans ce navigateur ; les idées synchronisées sont liées à ton compte.</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let ideas=JSON.parse(localStorage.getItem('aeIdeas')||'[]'), logs=JSON.parse(localStorage.getItem('aeLogs')||'[]');
-function show(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
-function money(n){return Number(n||0).toLocaleString('fr-FR')+' FCFA'}
-function render(){document.getElementById('ideas').innerHTML=ideas.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.supplier||'—')}</td><td>${money(x.buy+x.cost)}</td><td>${money(x.sell-x.buy-x.cost)}</td><td>${esc(x.notes||'')}</td><td><button class="delete" onclick="del(${i})">Retirer</button></td></tr>`).join('');document.getElementById('count').textContent=ideas.length;document.getElementById('logs').innerHTML=logs.map(x=>`<li>${esc(x)}</li>`).join('');let spent=ideas.reduce((a,x)=>a+x.buy+x.cost,0);document.getElementById('spent').textContent=money(spent);document.getElementById('remain').textContent=money(65596-spent);localStorage.setItem('aeIdeas',JSON.stringify(ideas));localStorage.setItem('aeLogs',JSON.stringify(logs))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addIdea(){let name=document.getElementById('name').value.trim();if(!name){alert('Indique un nom d’idée.');return}ideas.push({name,supplier:document.getElementById('supplier').value,buy:+document.getElementById('buy').value||0,cost:+document.getElementById('cost').value||0,sell:+document.getElementById('sell').value||0,notes:document.getElementById('notes').value});['name','supplier','buy','cost','sell','notes'].forEach(x=>document.getElementById(x).value='');render()}
-function del(i){ideas.splice(i,1);render()}
-function calculate(){let b=+document.getElementById('cbuy').value||0,c=+document.getElementById('ccost').value||0,s=+document.getElementById('csell').value||0,t=b+c,m=s-t;document.getElementById('ctotal').textContent=money(t);document.getElementById('margin').textContent=money(m);document.getElementById('pct').textContent=(s?((m/s)*100).toFixed(1):0)+'%'}
-function addLog(){let t=document.getElementById('logtext').value.trim();if(t){logs.unshift(new Date().toLocaleDateString('fr-FR')+' — '+t);document.getElementById('logtext').value='';render()}}
-render();calculate();
-</script></body></html>
+// Remplace uniquement les deux valeurs entre guillemets ci-dessous.
+// Utilise l'URL du projet et la clé Publishable (sb_publishable_...).
+// Ne mets jamais une clé Secret/service_role dans ce fichier.
+const SUPABASE_URL = "https://cpvpiiysghshqpvsyxee.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GznZUx_C8lIAqoqYmt4E7A_SttRI4bA";
+const supabaseReady =
+  window.supabase &&
+  SUPABASE_URL.startsWith("https://") &&
+  SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_");
+const db = supabaseReady
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+  : null;
+
+let ideas = JSON.parse(localStorage.getItem("aeIdeas") || "[]");
+let logs = JSON.parse(localStorage.getItem("aeLogs") || "[]");
+let currentUser = null;
+
+function show(id, btn) {
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active");
+}
+function money(n) {
+  return Number(n || 0).toLocaleString("fr-FR") + " FCFA";
+}
+function setStatus(message, kind = "") {
+  const el = document.getElementById("authStatus");
+  el.textContent = message;
+  el.className = "status " + kind;
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function render() {
+  document.getElementById("ideas").innerHTML = ideas.map((x,i) =>
+    `<tr><td>${esc(x.name)}</td><td>${esc(x.supplier || "—")}</td>
+    <td>${money(Number(x.buy||0)+Number(x.cost||0))}</td>
+    <td>${money(Number(x.sell||0)-Number(x.buy||0)-Number(x.cost||0))}</td>
+    <td>${esc(x.notes||"")}</td>
+    <td><button class="delete" onclick="delIdea(${i})">Retirer</button></td></tr>`
+  ).join("");
+  document.getElementById("count").textContent = ideas.length;
+  document.getElementById("logs").innerHTML = logs.map(x => `<li>${esc(x)}</li>`).join("");
+  const spent = ideas.reduce((a,x) => a + Number(x.buy||0) + Number(x.cost||0), 0);
+  document.getElementById("spent").textContent = money(spent);
+  document.getElementById("remain").textContent = money(65596-spent);
+  localStorage.setItem("aeIdeas", JSON.stringify(ideas));
+  localStorage.setItem("aeLogs", JSON.stringify(logs));
+}
+function calculate() {
+  const b = +document.getElementById("cbuy").value || 0;
+  const c = +document.getElementById("ccost").value || 0;
+  const s = +document.getElementById("csell").value || 0;
+  const total = b+c, margin = s-total;
+  document.getElementById("ctotal").textContent = money(total);
+  document.getElementById("margin").textContent = money(margin);
+  document.getElementById("pct").textContent = (s ? (margin/s*100).toFixed(1) : 0) + "%";
+}
+function clearIdeaForm() {
+  ["name","supplier","buy","cost","sell","notes"].forEach(id => document.getElementById(id).value = "");
+}
+async function addIdea() {
+  const name = document.getElementById("name").value.trim();
+  if (!name) { alert("Indique un nom d’idée."); return; }
+  const item = {
+    name,
+    supplier: document.getElementById("supplier").value.trim(),
+    buy: +document.getElementById("buy").value || 0,
+    cost: +document.getElementById("cost").value || 0,
+    sell: +document.getElementById("sell").value || 0,
+    notes: document.getElementById("notes").value.trim()
+  };
+  if (currentUser && db) {
+    const { error } = await db.from("opportunities").insert({
+      user_id: currentUser.id,
+      product_name: item.name,
+      supplier: item.supplier,
+      purchase_cost: item.buy,
+      transport_cost: item.cost,
+      selling_price: item.sell,
+      notes: item.notes
+    });
+    if (error) { setStatus("Idée non synchronisée : " + error.message, "error"); return; }
+    await loadCloudIdeas();
+    setStatus("Idée enregistrée et synchronisée avec ton compte.", "ok");
+  } else {
+    ideas.push(item);
+    render();
+    setStatus("Idée enregistrée sur cet appareil uniquement.", "");
+  }
+  clearIdeaForm();
+}
+async function delIdea(index) {
+  const item = ideas[index];
+  if (!item) return;
+  if (item.cloudId && currentUser && db) {
+    const { error } = await db.from("opportunities").delete().eq("id", item.cloudId);
+    if (error) { setStatus("Suppression impossible : " + error.message, "error"); return; }
+  }
+  ideas.splice(index, 1);
+  render();
+}
+function addLog() {
+  const value = document.getElementById("logtext").value.trim();
+  if (value) {
+    logs.unshift(new Date().toLocaleDateString("fr-FR") + " — " + value);
+    document.getElementById("logtext").value = "";
+    render();
+  }
+}
+async function migrateLocalIdeasOnce(userId) {
+  const marker = "aeMigrated_" + userId;
+  if (localStorage.getItem(marker) === "yes") return;
+  const localIdeas = ideas.filter(x => !x.cloudId);
+  if (localIdeas.length) {
+    const rows = localIdeas.map(x => ({
+      user_id: userId,
+      product_name: x.name,
+      supplier: x.supplier || "",
+      purchase_cost: Number(x.buy||0),
+      transport_cost: Number(x.cost||0),
+      selling_price: Number(x.sell||0),
+      notes: x.notes || ""
+    }));
+    const { error } = await db.from("opportunities").insert(rows);
+    if (error) {
+      setStatus("Connexion réussie, mais import des anciennes idées impossible : " + error.message, "error");
+      return;
+    }
+  }
+  localStorage.setItem(marker, "yes");
+}
+async function loadCloudIdeas() {
+  if (!currentUser || !db) return;
+  const { data, error } = await db.from("opportunities")
+    .select("id,product_name,supplier,purchase_cost,transport_cost,selling_price,notes,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+  if (error) {
+    setStatus("Impossible de charger les idées : " + error.message, "error");
+    return;
+  }
+  ideas = (data || []).map(row => ({
+    cloudId: row.id,
+    name: row.product_name,
+    supplier: row.supplier || "",
+    buy: Number(row.purchase_cost || 0),
+    cost: Number(row.transport_cost || 0),
+    sell: Number(row.selling_price || 0),
+    notes: row.notes || ""
+  }));
+  render();
+}
+function updateAuthUI() {
+  document.getElementById("signOutBtn").classList.toggle("hidden", !currentUser);
+  document.getElementById("signInBtn").classList.toggle("hidden", !!currentUser);
+  document.getElementById("signUpBtn").classList.toggle("hidden", !!currentUser);
+  document.getElementById("authEmail").disabled = !!currentUser;
+  document.getElementById("authPassword").disabled = !!currentUser;
+}
+async function signIn() {
+  if (!db) {
+    setStatus("Configuration incomplète : ajoute l'URL et la clé Publishable dans le code avant de te connecter.", "error");
+    return;
+  }
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || !password) { setStatus("Saisis ton adresse e-mail et ton mot de passe.", "error"); return; }
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) { setStatus("Connexion impossible : " + error.message, "error"); return; }
+  currentUser = data.user;
+  updateAuthUI();
+  await migrateLocalIdeasOnce(currentUser.id);
+  await loadCloudIdeas();
+  setStatus("Connecté : tes idées sont synchronisées avec ton compte.", "ok");
+}
+async function signUp() {
+  if (!db) {
+    setStatus("Configuration incomplète : ajoute l'URL et la clé Publishable dans le code avant de créer un compte.", "error");
+    return;
+  }
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if (!email || password.length < 8) {
+    setStatus("Saisis un e-mail valide et un mot de passe d'au moins 8 caractères.", "error");
+    return;
+  }
+  const { data, error } = await db.auth.signUp({
+    email, password,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+  });
+  if (error) { setStatus("Création du compte impossible : " + error.message, "error"); return; }
+  if (data.session && data.user) {
+    currentUser = data.user;
+    updateAuthUI();
+    await migrateLocalIdeasOnce(currentUser.id);
+    await loadCloudIdeas();
+    setStatus("Compte créé et connecté. Tes idées sont synchronisées.", "ok");
+  } else {
+    setStatus("Compte créé. Vérifie ta boîte e-mail et clique sur le lien de confirmation, puis reviens te connecter.", "ok");
+  }
+}
+async function signOut() {
+  if (!db) return;
+  const { error } = await db.auth.signOut();
+  if (error) { setStatus("Déconnexion impossible : " + error.message, "error"); return; }
+  currentUser = null;
+  ideas = JSON.parse(localStorage.getItem("aeIdeas") || "[]").filter(x => !x.cloudId);
+  updateAuthUI();
+  render();
+  setStatus("Déconnecté. Les idées du compte ne sont plus affichées sur cet appareil.", "");
+}
+async function initAuth() {
+  if (!db) {
+    setStatus("À configurer : remplace les deux valeurs de démonstration par ton Project URL et ta Publishable key. N'utilise jamais une clé Secret.", "error");
+    updateAuthUI();
+    return;
+  }
+  const { data, error } = await db.auth.getSession();
+  if (error) setStatus("Lecture de la session impossible : " + error.message, "error");
+  if (data.session) {
+    currentUser = data.session.user;
+    updateAuthUI();
+    await migrateLocalIdeasOnce(currentUser.id);
+    await loadCloudIdeas();
+    setStatus("Session retrouvée : tes idées sont synchronisées.", "ok");
+  } else {
+    updateAuthUI();
+  }
+  db.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      currentUser = null;
+      updateAuthUI();
+    }
+  });
+}
+document.getElementById("signInBtn").addEventListener("click", signIn);
+document.getElementById("signUpBtn").addEventListener("click", signUp);
+document.getElementById("signOutBtn").addEventListener("click", signOut);
+render();
+calculate();
+initAuth();
+</script>
+</body>
+</html>
