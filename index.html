@@ -79,6 +79,14 @@ th{color:var(--muted);font-size:13px}
     <div class="card"><div class="muted">Budget engagé (saisie)</div><div class="metric" id="spent">0 FCFA</div></div>
     <div class="card"><div class="muted">Budget restant (saisie)</div><div class="metric" id="remain">65 596 FCFA</div></div>
     <div class="card"><div class="muted">Idées enregistrées</div><div class="metric" id="count">0</div></div>
+    <div class="card">
+  <div class="muted">Bénéfice potentiel estimé</div>
+  <div class="metric" id="profit">0 FCFA</div>
+</div>
+<div class="card">
+  <div class="muted">Entrées du journal</div>
+  <div class="metric" id="logCount">0</div>
+</div>
   </div>
   <div class="section card"><h2>Bienvenue</h2><p>Utilise cet espace pour comparer des idées, tester la demande et documenter tes résultats avant toute dépense.</p><span class="badge">Aucune transaction automatique</span></div>
   <div class="note">Privilégie d'abord les tests de demande gratuits. Toute commande, dépense, collecte de données client ou rencontre commerciale doit être vérifiée et supervisée par un adulte responsable.</div>
@@ -183,6 +191,8 @@ function render() {
     <td><button class="delete" onclick="delIdea(${i})">Retirer</button></td></tr>`
   ).join("");
   document.getElementById("count").textContent = ideas.length;
+  document.getElementById("profit").textContent = money(ideas.reduce((a,x) => a + Number(x.sell||0) - Number(x.buy||0) - Number(x.cost||0), 0));
+document.getElementById("logCount").textContent = logs.length;
   document.getElementById("logs").innerHTML = logs.map(x => `<li>${esc(x)}</li>`).join("");
   const spent = ideas.reduce((a,x) => a + Number(x.buy||0) + Number(x.cost||0), 0);
   document.getElementById("spent").textContent = money(spent);
