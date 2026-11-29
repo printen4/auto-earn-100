@@ -43,9 +43,16 @@ th{color:var(--muted);font-size:13px}
 .auth-card{margin:16px 0}
 .hidden{display:none!important}
 .chart-wrap{width:100%;overflow-x:auto;overflow-y:hidden}
-#profitChart{display:block;height:290px;max-width:none}
+#profitChart{display:block;height:350px;max-width:none}
 .empty{text-align:center;color:var(--muted);padding:18px}
-@media(max-width:600px){header h1{font-size:21px}main{padding:12px}.card{padding:13px}table{font-size:13px}th,td{padding:7px}#profitChart{height:270px}}
+@media(max-width:600px){
+  header h1{font-size:21px}
+  main{padding:12px}
+  .card{padding:13px}
+  table{font-size:13px}
+  th,td{padding:7px}
+  #profitChart{height:340px}
+}
 </style>
 </head>
 <body>
@@ -145,18 +152,16 @@ th{color:var(--muted);font-size:13px}
     <p class="muted">Les entrées du journal sont synchronisées avec ton compte lorsque tu es connecté.</p>
   </div>
 </section>
+
 <div class="footer">AUTO-EARN 100 • Les idées synchronisées sont liées à ton compte.</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Conserve ici ton URL de projet et ta clé Publishable Supabase.
-// N'utilise jamais une clé Secret/service_role dans le navigateur.
+// Configuration Supabase existante : conserve l'URL et la clé Publishable.
 const SUPABASE_URL = "https://cpvpiiysghshqpvsyxee.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GznZUx_C8lIAqoqYmt4E7A_SttRI4bA";
-const db = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
-  : null;
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
 function readLocal(key) {
   try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
@@ -187,27 +192,24 @@ function marginOf(x) { return Number(x.sell||0) - Number(x.buy||0) - Number(x.co
 function drawProfitChart() {
   const canvas = document.getElementById("profitChart");
   if (!canvas) return;
-
   const wrap = canvas.parentElement;
   const availableWidth = Math.max(280, Math.floor(wrap.clientWidth || 600));
-  const height = window.innerWidth <= 600 ? 270 : 290;
-  const left = 82, right = 24, top = 34, bottom = 82;
-  const slotWidth = 104;
+  const height = window.innerWidth <= 600 ? 340 : 350;
+  const left = 100, right = 26, top = 42, bottom = 108;
+  const slotWidth = 135;
   const width = Math.max(availableWidth, left + right + Math.max(1, ideas.length) * slotWidth);
   const ratio = window.devicePixelRatio || 1;
-
   canvas.width = Math.floor(width * ratio);
   canvas.height = Math.floor(height * ratio);
   canvas.style.width = width + "px";
   canvas.style.height = height + "px";
-
   const ctx = canvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
   if (!ideas.length) {
     ctx.fillStyle = "#68758a";
-    ctx.font = "14px system-ui";
+    ctx.font = "16px system-ui";
     ctx.textAlign = "center";
     ctx.fillText("Ajoute une idée pour afficher la comparaison.", width / 2, height / 2);
     return;
@@ -217,14 +219,13 @@ function drawProfitChart() {
   let minValue = Math.min(0, ...values);
   let maxValue = Math.max(0, ...values);
   if (minValue === maxValue) { minValue = -1; maxValue = 1; }
-
   const plotW = width - left - right;
   const plotH = height - top - bottom;
   const yFor = value => top + ((maxValue - value) / (maxValue - minValue)) * plotH;
   const zeroY = yFor(0);
 
-  // Grille et échelle verticale en FCFA.
-  ctx.font = "11px system-ui";
+  // Échelle verticale plus grande et plus lisible.
+  ctx.font = "bold 14px system-ui";
   ctx.textAlign = "right";
   for (let i = 0; i <= 4; i++) {
     const value = maxValue - (maxValue - minValue) * i / 4;
@@ -235,41 +236,37 @@ function drawProfitChart() {
     ctx.moveTo(left, y);
     ctx.lineTo(width - right, y);
     ctx.stroke();
-    ctx.fillStyle = "#68758a";
-    ctx.fillText(Math.round(value).toLocaleString("fr-FR"), left - 9, y + 4);
+    ctx.fillStyle = "#536176";
+    ctx.fillText(Math.round(value).toLocaleString("fr-FR"), left - 12, y + 5);
   }
 
-  // Barres, valeurs exactes et noms des idées.
+  // Barres, montants exacts et noms des idées en caractères agrandis.
   const slot = plotW / ideas.length;
-  const barW = Math.max(12, Math.min(48, slot * 0.52));
-
+  const barW = Math.max(18, Math.min(58, slot * 0.5));
   values.forEach((value, index) => {
     const x = left + slot * index + (slot - barW) / 2;
     const valueY = yFor(value);
     const barTop = Math.min(zeroY, valueY);
-    const barHeight = Math.max(2, Math.abs(zeroY - valueY));
-
+    const barHeight = Math.max(3, Math.abs(zeroY - valueY));
     ctx.fillStyle = value >= 0 ? "#d4af37" : "#dc5555";
     ctx.fillRect(x, barTop, barW, barHeight);
 
-    // Montant exact au-dessus d'une barre positive ou sous une barre négative.
-    ctx.font = "bold 11px system-ui";
+    ctx.font = "bold 14px system-ui";
     ctx.textAlign = "center";
     ctx.fillStyle = value >= 0 ? "#705714" : "#a52d2d";
     const amountLabel = Math.round(value).toLocaleString("fr-FR") + " F";
-    let labelY = value >= 0 ? barTop - 7 : barTop + barHeight + 14;
-    labelY = Math.max(13, Math.min(height - bottom + 22, labelY));
+    let labelY = value >= 0 ? barTop - 9 : barTop + barHeight + 18;
+    labelY = Math.max(18, Math.min(height - bottom + 28, labelY));
     ctx.fillText(amountLabel, x + barW / 2, labelY);
 
-    // Nom de l'idée, incliné pour rester lisible.
     ctx.save();
     ctx.translate(x + barW / 2, height - 12);
     ctx.rotate(-Math.PI / 4);
-    ctx.font = "11px system-ui";
+    ctx.font = "bold 13px system-ui";
     ctx.textAlign = "right";
-    ctx.fillStyle = "#46536a";
+    ctx.fillStyle = "#354258";
     const label = String(ideas[index].name || "Idée " + (index + 1));
-    ctx.fillText(label.length > 22 ? label.slice(0, 21) + "…" : label, 0, 0);
+    ctx.fillText(label.length > 25 ? label.slice(0, 24) + "…" : label, 0, 0);
     ctx.restore();
   });
 }
@@ -295,13 +292,17 @@ function render() {
   drawProfitChart();
 }
 function calculate() {
-  const b=+document.getElementById("cbuy").value||0, c=+document.getElementById("ccost").value||0, s=+document.getElementById("csell").value||0;
+  const b=+document.getElementById("cbuy").value||0;
+  const c=+document.getElementById("ccost").value||0;
+  const s=+document.getElementById("csell").value||0;
   const total=b+c, margin=s-total;
   document.getElementById("ctotal").textContent=money(total);
   document.getElementById("margin").textContent=money(margin);
   document.getElementById("pct").textContent=(s?(margin/s*100).toFixed(1):0)+"%";
 }
-function clearIdeaForm() { ["name","supplier","buy","cost","sell","notes"].forEach(id=>document.getElementById(id).value=""); }
+function clearIdeaForm() {
+  ["name","supplier","buy","cost","sell","notes"].forEach(id=>document.getElementById(id).value="");
+}
 
 async function loadCloudIdeas() {
   if (!currentUser || !db) return;
@@ -317,7 +318,8 @@ async function loadCloudLogs() {
   const {data,error}=await db.from("journal_entries").select("id,entry,created_at")
     .eq("user_id",currentUser.id).order("created_at",{ascending:false});
   if(error){setStatus("Impossible de charger le journal : "+error.message,"error");return;}
-  logs=(data||[]).map(row=>row.entry); render();
+  logs=(data||[]).map(row=>row.entry);
+  render();
 }
 async function migrateLocalIdeasOnce(userId) {
   const marker="aeMigrated_"+userId;
@@ -334,34 +336,39 @@ async function addIdea() {
   const name=document.getElementById("name").value.trim();
   if(!name){alert("Indique un nom d’idée.");return;}
   const item={name,supplier:document.getElementById("supplier").value.trim(),buy:+document.getElementById("buy").value||0,cost:+document.getElementById("cost").value||0,sell:+document.getElementById("sell").value||0,notes:document.getElementById("notes").value.trim()};
-  const btn=document.getElementById("addIdeaBtn"); btn.disabled=true;
+  const btn=document.getElementById("addIdeaBtn");
+  btn.disabled=true;
   try {
     if(currentUser && db){
       const {error}=await db.from("opportunities").insert({user_id:currentUser.id,product_name:item.name,supplier:item.supplier,purchase_cost:item.buy,transport_cost:item.cost,selling_price:item.sell,notes:item.notes});
       if(error){setStatus("Idée non enregistrée : "+error.message,"error");return;}
-      await loadCloudIdeas(); setStatus("Idée enregistrée et synchronisée.","ok");
+      await loadCloudIdeas();
+      setStatus("Idée enregistrée et synchronisée.","ok");
     } else {
-      ideas.push(item); render(); setStatus("Idée enregistrée sur cet appareil uniquement. Connecte-toi pour la synchroniser.","");
+      ideas.push(item); render();
+      setStatus("Idée enregistrée sur cet appareil uniquement. Connecte-toi pour la synchroniser.","");
     }
     clearIdeaForm();
   } finally { btn.disabled=false; }
 }
 async function delIdea(index) {
-  const item=ideas[index]; if(!item)return;
-  if(!confirm("Retirer cette idée ?"))return;
+  const item=ideas[index];
+  if(!item || !confirm("Retirer cette idée ?")) return;
   if(item.cloudId && currentUser && db){
     const {error}=await db.from("opportunities").delete().eq("id",item.cloudId).eq("user_id",currentUser.id);
     if(error){setStatus("Suppression impossible : "+error.message,"error");return;}
     await loadCloudIdeas();
-  } else {ideas.splice(index,1);render();}
+  } else { ideas.splice(index,1); render(); }
 }
 async function addLog() {
-  const value=document.getElementById("logtext").value.trim(); if(!value)return;
+  const value=document.getElementById("logtext").value.trim();
+  if(!value)return;
   if(!currentUser || !db){alert("Connecte-toi pour synchroniser une entrée du carnet.");return;}
   const entry=new Date().toLocaleDateString("fr-FR")+" — "+value;
   const {error}=await db.from("journal_entries").insert({user_id:currentUser.id,entry});
   if(error){setStatus("Erreur d'enregistrement du journal : "+error.message,"error");return;}
-  document.getElementById("logtext").value=""; await loadCloudLogs();
+  document.getElementById("logtext").value="";
+  await loadCloudLogs();
 }
 function updateAuthUI() {
   document.getElementById("signOutBtn").classList.toggle("hidden",!currentUser);
@@ -372,7 +379,8 @@ function updateAuthUI() {
 }
 async function signIn() {
   if(!db){setStatus("Supabase ne se charge pas. Vérifie ta connexion internet.","error");return;}
-  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
   if(!email||!password){setStatus("Saisis ton adresse e-mail et ton mot de passe.","error");return;}
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error){setStatus("Connexion impossible : "+error.message,"error");return;}
@@ -383,21 +391,29 @@ async function signIn() {
 }
 async function signUp() {
   if(!db){setStatus("Supabase ne se charge pas. Vérifie ta connexion internet.","error");return;}
-  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+  const email=document.getElementById("authEmail").value.trim();
+  const password=document.getElementById("authPassword").value;
   if(!email||password.length<8){setStatus("Saisis un e-mail valide et un mot de passe d'au moins 8 caractères.","error");return;}
   const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
   if(error){setStatus("Création du compte impossible : "+error.message,"error");return;}
   if(data.session&&data.user){
-    currentUser=data.user;updateAuthUI();await migrateLocalIdeasOnce(currentUser.id);
-    await loadCloudIdeas();await loadCloudLogs();setStatus("Compte créé et connecté.","ok");
-  } else setStatus("Compte créé. Vérifie ta boîte e-mail, puis connecte-toi après confirmation.","ok");
+    currentUser=data.user; updateAuthUI();
+    await migrateLocalIdeasOnce(currentUser.id);
+    await loadCloudIdeas(); await loadCloudLogs();
+    setStatus("Compte créé et connecté.","ok");
+  } else {
+    setStatus("Compte créé. Vérifie ta boîte e-mail, puis connecte-toi après confirmation.","ok");
+  }
 }
 async function signOut() {
   if(!db)return;
   const {error}=await db.auth.signOut();
   if(error){setStatus("Déconnexion impossible : "+error.message,"error");return;}
-  currentUser=null;ideas=readLocal("aeIdeas").filter(x=>!x.cloudId);logs=readLocal("aeLogs");
-  updateAuthUI();render();setStatus("Déconnecté. Les données du compte ne sont plus affichées.","");
+  currentUser=null;
+  ideas=readLocal("aeIdeas").filter(x=>!x.cloudId);
+  logs=readLocal("aeLogs");
+  updateAuthUI(); render();
+  setStatus("Déconnecté. Les données du compte ne sont plus affichées.","");
 }
 async function initAuth() {
   updateAuthUI();
@@ -405,17 +421,17 @@ async function initAuth() {
   const {data,error}=await db.auth.getSession();
   if(error){setStatus("Lecture de session impossible : "+error.message,"error");return;}
   if(data.session){
-    currentUser=data.session.user;updateAuthUI();
+    currentUser=data.session.user; updateAuthUI();
     await migrateLocalIdeasOnce(currentUser.id);
-    await loadCloudIdeas();await loadCloudLogs();
+    await loadCloudIdeas(); await loadCloudLogs();
     setStatus("Session retrouvée : idées et journal synchronisés.","ok");
   }
   db.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){currentUser=null;updateAuthUI();}
     if(event==="SIGNED_IN" && session && !currentUser){
       setTimeout(async()=>{
-        currentUser=session.user;updateAuthUI();
-        await loadCloudIdeas();await loadCloudLogs();
+        currentUser=session.user; updateAuthUI();
+        await loadCloudIdeas(); await loadCloudLogs();
       },0);
     }
   });
@@ -423,8 +439,13 @@ async function initAuth() {
 document.getElementById("signInBtn").addEventListener("click",signIn);
 document.getElementById("signUpBtn").addEventListener("click",signUp);
 document.getElementById("signOutBtn").addEventListener("click",signOut);
-window.addEventListener("resize",()=>{clearTimeout(chartResizeTimer);chartResizeTimer=setTimeout(drawProfitChart,150);});
-render();calculate();initAuth();
+window.addEventListener("resize",()=>{
+  clearTimeout(chartResizeTimer);
+  chartResizeTimer=setTimeout(drawProfitChart,150);
+});
+render();
+calculate();
+initAuth();
 </script>
 </body>
 </html>
