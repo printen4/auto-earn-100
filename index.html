@@ -207,7 +207,7 @@ if (canvas) {
     Number(x.sell || 0) - Number(x.buy || 0) - Number(x.cost || 0)
   );
 
-  const width = canvas.clientWidth;
+  const width = canvas.parentElement.clientWidth - 30;
   const height = 180;
   canvas.width = width;
   canvas.height = height;
