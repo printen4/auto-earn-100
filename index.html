@@ -42,10 +42,10 @@ th{color:var(--muted);font-size:13px}
 .status.ok{color:#246b43}
 .auth-card{margin:16px 0}
 .hidden{display:none!important}
-.chart-wrap{width:100%;overflow:hidden}
-#profitChart{display:block;width:100%;height:260px}
+.chart-wrap{width:100%;overflow-x:auto;overflow-y:hidden}
+#profitChart{display:block;height:290px;max-width:none}
 .empty{text-align:center;color:var(--muted);padding:18px}
-@media(max-width:600px){header h1{font-size:21px}main{padding:12px}.card{padding:13px}table{font-size:13px}th,td{padding:7px}#profitChart{height:230px}}
+@media(max-width:600px){header h1{font-size:21px}main{padding:12px}.card{padding:13px}table{font-size:13px}th,td{padding:7px}#profitChart{height:270px}}
 </style>
 </head>
 <body>
@@ -87,9 +87,9 @@ th{color:var(--muted);font-size:13px}
   </div>
   <div class="card section">
     <h2>Comparaison des marges potentielles</h2>
-    <p class="muted">Une barre par idée enregistrée. Les marges négatives apparaissent sous l'axe.</p>
-    <div class="chart-wrap"><canvas id="profitChart"></canvas></div>
-    <p class="muted">Estimations uniquement : ce ne sont pas des bénéfices réellement encaissés.</p>
+    <p class="muted">Une barre par idée. Les montants exacts sont indiqués sur les barres et l'échelle est en FCFA.</p>
+    <div class="chart-wrap"><canvas id="profitChart" aria-label="Graphique des marges potentielles en FCFA"></canvas></div>
+    <p class="muted">Fais défiler horizontalement le graphique si tu as beaucoup d'idées. Les montants sont des estimations, pas des bénéfices encaissés.</p>
   </div>
   <div class="section card"><h2>Bienvenue</h2><p>Compare des idées, teste la demande et documente les résultats avant toute dépense.</p><span class="badge">Aucune transaction automatique</span></div>
   <div class="note">Privilégie d'abord les tests de demande gratuits. Toute commande, dépense, collecte de données client ou rencontre commerciale doit être vérifiée et supervisée par un adulte responsable.</div>
@@ -187,48 +187,93 @@ function marginOf(x) { return Number(x.sell||0) - Number(x.buy||0) - Number(x.co
 function drawProfitChart() {
   const canvas = document.getElementById("profitChart");
   if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(280, Math.floor(rect.width || canvas.parentElement.clientWidth || 600));
-  const height = window.innerWidth <= 600 ? 230 : 260;
+
+  const wrap = canvas.parentElement;
+  const availableWidth = Math.max(280, Math.floor(wrap.clientWidth || 600));
+  const height = window.innerWidth <= 600 ? 270 : 290;
+  const left = 82, right = 24, top = 34, bottom = 82;
+  const slotWidth = 104;
+  const width = Math.max(availableWidth, left + right + Math.max(1, ideas.length) * slotWidth);
   const ratio = window.devicePixelRatio || 1;
-  canvas.width = width * ratio; canvas.height = height * ratio;
+
+  canvas.width = Math.floor(width * ratio);
+  canvas.height = Math.floor(height * ratio);
+  canvas.style.width = width + "px";
   canvas.style.height = height + "px";
+
   const ctx = canvas.getContext("2d");
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
   if (!ideas.length) {
-    ctx.fillStyle = "#68758a"; ctx.font = "14px system-ui";
+    ctx.fillStyle = "#68758a";
+    ctx.font = "14px system-ui";
     ctx.textAlign = "center";
-    ctx.fillText("Ajoute une idée pour afficher la comparaison.", width/2, height/2);
+    ctx.fillText("Ajoute une idée pour afficher la comparaison.", width / 2, height / 2);
     return;
   }
+
   const values = ideas.map(marginOf);
-  const maxAbs = Math.max(1, ...values.map(v => Math.abs(v)));
-  const left = 48, right = 14, top = 18, bottom = 58;
-  const plotW = Math.max(1, width-left-right), plotH = height-top-bottom;
-  const zeroY = top + plotH * (Math.max(...values) / (Math.max(...values) - Math.min(...values) || 1));
-  const yZero = Math.min(top+plotH, Math.max(top, zeroY));
-  ctx.strokeStyle = "#dce3ec"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(left,yZero); ctx.lineTo(width-right,yZero); ctx.stroke();
-  ctx.fillStyle = "#68758a"; ctx.font = "11px system-ui"; ctx.textAlign = "right";
-  ctx.fillText(money(maxAbs).replace(" FCFA",""), left-6, top+8);
-  ctx.fillText("0", left-6, yZero+4);
-  const slot = plotW / values.length;
-  const barW = Math.max(8, Math.min(42, slot*0.58));
-  values.forEach((v,i) => {
-    const x = left + slot*i + (slot-barW)/2;
-    const scaled = Math.abs(v)/maxAbs * (plotH*0.42);
-    const barH = Math.max(2, scaled);
-    ctx.fillStyle = v >= 0 ? "#d4af37" : "#dc5555";
-    ctx.fillRect(x, v >= 0 ? yZero-barH : yZero, barW, barH);
-    ctx.save(); ctx.translate(x+barW/2, height-8); ctx.rotate(-Math.PI/4);
-    ctx.fillStyle = "#46536a"; ctx.font = "11px system-ui"; ctx.textAlign = "right";
-    const label = String(ideas[i].name || "Idée " + (i+1));
-    ctx.fillText(label.length > 18 ? label.slice(0,17)+"…" : label, 0, 0);
+  let minValue = Math.min(0, ...values);
+  let maxValue = Math.max(0, ...values);
+  if (minValue === maxValue) { minValue = -1; maxValue = 1; }
+
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+  const yFor = value => top + ((maxValue - value) / (maxValue - minValue)) * plotH;
+  const zeroY = yFor(0);
+
+  // Grille et échelle verticale en FCFA.
+  ctx.font = "11px system-ui";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const value = maxValue - (maxValue - minValue) * i / 4;
+    const y = yFor(value);
+    ctx.beginPath();
+    ctx.strokeStyle = value === 0 ? "#7d899a" : "#e3e8ef";
+    ctx.lineWidth = value === 0 ? 1.5 : 1;
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - right, y);
+    ctx.stroke();
+    ctx.fillStyle = "#68758a";
+    ctx.fillText(Math.round(value).toLocaleString("fr-FR"), left - 9, y + 4);
+  }
+
+  // Barres, valeurs exactes et noms des idées.
+  const slot = plotW / ideas.length;
+  const barW = Math.max(12, Math.min(48, slot * 0.52));
+
+  values.forEach((value, index) => {
+    const x = left + slot * index + (slot - barW) / 2;
+    const valueY = yFor(value);
+    const barTop = Math.min(zeroY, valueY);
+    const barHeight = Math.max(2, Math.abs(zeroY - valueY));
+
+    ctx.fillStyle = value >= 0 ? "#d4af37" : "#dc5555";
+    ctx.fillRect(x, barTop, barW, barHeight);
+
+    // Montant exact au-dessus d'une barre positive ou sous une barre négative.
+    ctx.font = "bold 11px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillStyle = value >= 0 ? "#705714" : "#a52d2d";
+    const amountLabel = Math.round(value).toLocaleString("fr-FR") + " F";
+    let labelY = value >= 0 ? barTop - 7 : barTop + barHeight + 14;
+    labelY = Math.max(13, Math.min(height - bottom + 22, labelY));
+    ctx.fillText(amountLabel, x + barW / 2, labelY);
+
+    // Nom de l'idée, incliné pour rester lisible.
+    ctx.save();
+    ctx.translate(x + barW / 2, height - 12);
+    ctx.rotate(-Math.PI / 4);
+    ctx.font = "11px system-ui";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#46536a";
+    const label = String(ideas[index].name || "Idée " + (index + 1));
+    ctx.fillText(label.length > 22 ? label.slice(0, 21) + "…" : label, 0, 0);
     ctx.restore();
   });
 }
+
 function render() {
   const tbody = document.getElementById("ideas");
   tbody.innerHTML = ideas.map((x,i) =>
@@ -367,7 +412,6 @@ async function initAuth() {
   }
   db.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){currentUser=null;updateAuthUI();}
-    // Évite de lancer des requêtes Supabase directement dans le callback d'authentification.
     if(event==="SIGNED_IN" && session && !currentUser){
       setTimeout(async()=>{
         currentUser=session.user;updateAuthUI();
