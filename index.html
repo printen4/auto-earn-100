@@ -88,6 +88,12 @@ th{color:var(--muted);font-size:13px}
   <div class="metric" id="logCount">0</div>
 </div>
   </div>
+ <div class="card section">
+  <h2>Évolution des marges potentielles</h2>
+  <p class="muted">Comparaison des marges estimées pour tes différentes idées.</p>
+  <canvas id="profitChart" height="180"></canvas>
+  <p class="muted">Ces montants sont des estimations, pas des bénéfices réellement encaissés.</p>
+</div>
   <div class="section card"><h2>Bienvenue</h2><p>Utilise cet espace pour comparer des idées, tester la demande et documenter tes résultats avant toute dépense.</p><span class="badge">Aucune transaction automatique</span></div>
   <div class="note">Privilégie d'abord les tests de demande gratuits. Toute commande, dépense, collecte de données client ou rencontre commerciale doit être vérifiée et supervisée par un adulte responsable.</div>
 </section>
@@ -193,6 +199,38 @@ function render() {
   document.getElementById("count").textContent = ideas.length;
   document.getElementById("profit").textContent = money(ideas.reduce((a,x) => a + Number(x.sell||0) - Number(x.buy||0) - Number(x.cost||0), 0));
 document.getElementById("logCount").textContent = logs.length;
+  const canvas = document.getElementById("profitChart");
+
+if (canvas) {
+  const ctx = canvas.getContext("2d");
+  const values = ideas.map(x =>
+    Number(x.sell || 0) - Number(x.buy || 0) - Number(x.cost || 0)
+  );
+
+  const width = canvas.clientWidth;
+  const height = 180;
+  canvas.width = width;
+  canvas.height = height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  if (values.length === 0) {
+    ctx.font = "14px Arial";
+    ctx.fillText("Ajoute une idée pour voir le graphique.", 10, 40);
+  } else {
+    const max = Math.max(...values, 1);
+    const barWidth = Math.max(12, (width - 30) / values.length - 8);
+
+    values.forEach((value, i) => {
+      const barHeight = Math.max(2, Math.abs(value) / max * 130);
+      const x = 15 + i * (barWidth + 8);
+      const y = value >= 0 ? 145 - barHeight : 145;
+
+      ctx.fillStyle = value >= 0 ? "#d4af37" : "#dc5555";
+      ctx.fillRect(x, y, barWidth, barHeight);
+    });
+  }
+}
   document.getElementById("logs").innerHTML = logs.map(x => `<li>${esc(x)}</li>`).join("");
   const spent = ideas.reduce((a,x) => a + Number(x.buy||0) + Number(x.cost||0), 0);
   document.getElementById("spent").textContent = money(spent);
